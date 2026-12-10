@@ -10,6 +10,8 @@ export interface PayoffPlan {
   debtFreeDate: Date
   totalInterest: number
   totalPaid: number
+  /** Total balance at the start and after each month, ending at 0. */
+  timeline: number[]
 }
 
 /**
@@ -34,6 +36,7 @@ export function simulatePayoff(
   let months = 0
   let totalInterest = 0
   let totalPaid = 0
+  const timeline = [balances.reduce((sum, d) => sum + d.balance, 0)]
 
   while (balances.some((d) => d.balance > 0.005)) {
     if (months >= 600) {
@@ -77,10 +80,14 @@ export function simulatePayoff(
         totalPaid += pay
       }
     }
+
+    timeline.push(
+      Math.max(0, balances.reduce((sum, d) => sum + d.balance, 0)),
+    )
   }
 
   const debtFreeDate = new Date(startDate)
   debtFreeDate.setMonth(debtFreeDate.getMonth() + months)
 
-  return { months, debtFreeDate, totalInterest, totalPaid }
+  return { months, debtFreeDate, totalInterest, totalPaid, timeline }
 }

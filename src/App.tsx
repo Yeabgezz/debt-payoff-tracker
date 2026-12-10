@@ -231,6 +231,38 @@ function App() {
             Extra money goes to the highest APR first.
           </p>
         ) : null}
+        {avalanche ? (
+          <div>
+            <h3>Balance over time (avalanche)</h3>
+            <svg
+              viewBox="0 0 320 120"
+              width="100%"
+              role="img"
+              aria-label={`Balance falls from ${money(avalanche.timeline[0])} to zero over ${avalanche.months} months`}
+            >
+              <polyline
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                points={avalanche.timeline
+                  .map((balance, i) => {
+                    const x =
+                      avalanche.timeline.length > 1
+                        ? (i / (avalanche.timeline.length - 1)) * 310 + 5
+                        : 5
+                    const max = avalanche.timeline[0] || 1
+                    const y = 110 - (balance / max) * 100
+                    return `${x},${y}`
+                  })
+                  .join(' ')}
+              />
+            </svg>
+            <p>
+              {money(avalanche.timeline[0])} today → $0 in {avalanche.months}{' '}
+              months.
+            </p>
+          </div>
+        ) : null}
         {avalanche && snowball ? (
           <div>
             <h3>Avalanche vs snowball</h3>

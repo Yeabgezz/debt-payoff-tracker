@@ -45,6 +45,9 @@ describe('simulatePayoff', () => {
       200,
     )!
     expect(plan.months).toBe(6)
+    expect(plan.timeline[0]).toBe(1200)
+    expect(plan.timeline[plan.timeline.length - 1]).toBe(0)
+    expect(plan.timeline.length).toBe(7)
     expect(plan.totalInterest).toBe(0)
   })
 })
