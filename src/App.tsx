@@ -3,7 +3,7 @@ import './App.css'
 import { simulatePayoff, type Debt } from './payoff'
 
 // Made-up sample debts only. Real balances never go in this public repo.
-const sampleDebts: Debt[] = [
+const startingDebts: Debt[] = [
   { name: 'Sample credit card', balance: 2400, aprPercent: 22.99, minimumPayment: 65 },
   { name: 'Sample student loan', balance: 8500, aprPercent: 5.5, minimumPayment: 110 },
   { name: 'Sample personal loan', balance: 1200, aprPercent: 11.0, minimumPayment: 45 },
@@ -13,13 +13,40 @@ const money = (value: number) =>
   value.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
 function App() {
-  const totalBalance = sampleDebts.reduce((sum, debt) => sum + debt.balance, 0)
-  const totalMinimums = sampleDebts.reduce(
-    (sum, debt) => sum + debt.minimumPayment,
-    0,
-  )
+  const [debts, setDebts] = useState<Debt[]>(startingDebts)
   const [monthlyPayment, setMonthlyPayment] = useState(400)
-  const plan = simulatePayoff(sampleDebts, monthlyPayment)
+  const [newDebt, setNewDebt] = useState<Debt>({
+    name: '',
+    balance: 0,
+    aprPercent: 0,
+    minimumPayment: 0,
+  })
+
+  const totalBalance = debts.reduce((sum, debt) => sum + debt.balance, 0)
+  const totalMinimums = debts.reduce((sum, debt) => sum + debt.minimumPayment, 0)
+  const plan = debts.length > 0 ? simulatePayoff(debts, monthlyPayment) : null
+
+  const updateDebt = (index: number, field: keyof Debt, value: string) => {
+    setDebts((current) =>
+      current.map((debt, i) =>
+        i === index
+          ? { ...debt, [field]: field === 'name' ? value : Number(value) }
+          : debt,
+      ),
+    )
+  }
+
+  const addDebt = () => {
+    if (!newDebt.name.trim() || newDebt.balance <= 0) {
+      return
+    }
+    setDebts((current) => [...current, { ...newDebt, name: newDebt.name.trim() }])
+    setNewDebt({ name: '', balance: 0, aprPercent: 0, minimumPayment: 0 })
+  }
+
+  const removeDebt = (index: number) => {
+    setDebts((current) => current.filter((_, i) => i !== index))
+  }
 
   return (
     <main>
@@ -27,15 +54,54 @@ function App() {
       <p>Sample data only — a small tool for planning a debt-free date.</p>
 
       <section>
-        <h2>Sample debts</h2>
+        <h2>Your sample debts</h2>
         <ul>
-          {sampleDebts.map((debt) => (
-            <li key={debt.name}>
-              <strong>{debt.name}</strong>
-              <span>
-                {money(debt.balance)} at {debt.aprPercent}% APR · minimum{' '}
-                {money(debt.minimumPayment)}/month
-              </span>
+          {debts.map((debt, index) => (
+            <li key={index}>
+              <label>
+                Name
+                <input
+                  value={debt.name}
+                  onChange={(event) => updateDebt(index, 'name', event.target.value)}
+                />
+              </label>
+              <label>
+                Balance ($)
+                <input
+                  type="number"
+                  min={0}
+                  value={debt.balance}
+                  onChange={(event) =>
+                    updateDebt(index, 'balance', event.target.value)
+                  }
+                />
+              </label>
+              <label>
+                APR (%)
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  value={debt.aprPercent}
+                  onChange={(event) =>
+                    updateDebt(index, 'aprPercent', event.target.value)
+                  }
+                />
+              </label>
+              <label>
+                Minimum ($/month)
+                <input
+                  type="number"
+                  min={0}
+                  value={debt.minimumPayment}
+                  onChange={(event) =>
+                    updateDebt(index, 'minimumPayment', event.target.value)
+                  }
+                />
+              </label>
+              <button type="button" onClick={() => removeDebt(index)}>
+                Remove
+              </button>
             </li>
           ))}
         </ul>
@@ -43,6 +109,53 @@ function App() {
           Total balance: <strong>{money(totalBalance)}</strong> · Total
           minimums: <strong>{money(totalMinimums)}/month</strong>
         </p>
+
+        <h3>Add a sample debt</h3>
+        <label>
+          Name
+          <input
+            value={newDebt.name}
+            placeholder="Sample store card"
+            onChange={(event) => setNewDebt({ ...newDebt, name: event.target.value })}
+          />
+        </label>
+        <label>
+          Balance ($)
+          <input
+            type="number"
+            min={0}
+            value={newDebt.balance}
+            onChange={(event) =>
+              setNewDebt({ ...newDebt, balance: Number(event.target.value) })
+            }
+          />
+        </label>
+        <label>
+          APR (%)
+          <input
+            type="number"
+            min={0}
+            step="0.01"
+            value={newDebt.aprPercent}
+            onChange={(event) =>
+              setNewDebt({ ...newDebt, aprPercent: Number(event.target.value) })
+            }
+          />
+        </label>
+        <label>
+          Minimum ($/month)
+          <input
+            type="number"
+            min={0}
+            value={newDebt.minimumPayment}
+            onChange={(event) =>
+              setNewDebt({ ...newDebt, minimumPayment: Number(event.target.value) })
+            }
+          />
+        </label>
+        <button type="button" onClick={addDebt}>
+          Add debt
+        </button>
       </section>
 
       <section>
@@ -56,7 +169,9 @@ function App() {
             onChange={(event) => setMonthlyPayment(Number(event.target.value))}
           />
         </label>
-        {plan ? (
+        {debts.length === 0 ? (
+          <p>Add a sample debt to see a payoff plan.</p>
+        ) : plan ? (
           <p>
             Debt-free in <strong>{plan.months} months</strong> (
             {plan.debtFreeDate.toLocaleDateString('en-US', {
@@ -68,8 +183,8 @@ function App() {
           </p>
         ) : (
           <p>
-            That payment does not cover the sample minimums (
-            {money(totalMinimums)}/month). Try a higher amount.
+            That payment does not cover the minimums ({money(totalMinimums)}
+            /month). Try a higher amount.
           </p>
         )}
       </section>
