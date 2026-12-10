@@ -61,7 +61,13 @@ function App() {
 
   const totalBalance = debts.reduce((sum, debt) => sum + debt.balance, 0)
   const totalMinimums = debts.reduce((sum, debt) => sum + debt.minimumPayment, 0)
-  const plan = debts.length > 0 ? simulatePayoff(debts, monthlyPayment) : null
+  const avalanche =
+    debts.length > 0 ? simulatePayoff(debts, monthlyPayment) : null
+  const snowball =
+    debts.length > 0
+      ? simulatePayoff(debts, monthlyPayment, new Date(), 'snowball')
+      : null
+  const plan = avalanche
 
   const updateDebt = (index: number, field: keyof Debt, value: string) => {
     setDebts((current) =>
@@ -224,6 +230,26 @@ function App() {
             ), paying {money(plan.totalInterest)} in interest along the way.
             Extra money goes to the highest APR first.
           </p>
+        ) : null}
+        {avalanche && snowball ? (
+          <div>
+            <h3>Avalanche vs snowball</h3>
+            <p>
+              <strong>Avalanche</strong> (highest APR first): debt-free in{' '}
+              {avalanche.months} months, {money(avalanche.totalInterest)}{' '}
+              interest.
+            </p>
+            <p>
+              <strong>Snowball</strong> (smallest balance first): debt-free
+              in {snowball.months} months, {money(snowball.totalInterest)}{' '}
+              interest.
+            </p>
+            <p>
+              {snowball.totalInterest > avalanche.totalInterest
+                ? `Avalanche saves ${money(snowball.totalInterest - avalanche.totalInterest)} here. Snowball's win is clearing a debt sooner for motivation.`
+                : 'Both cost about the same here — pick whichever keeps you going.'}
+            </p>
+          </div>
         ) : (
           <p>
             That payment does not cover the minimums ({money(totalMinimums)}

@@ -17,10 +17,13 @@ export interface PayoffPlan {
  * every debt, and any extra goes to the highest-APR debt first. Returns null
  * when the monthly payment cannot cover the minimums (or debts never clear).
  */
+export type Strategy = 'avalanche' | 'snowball'
+
 export function simulatePayoff(
   debts: Debt[],
   monthlyPayment: number,
   startDate: Date = new Date(),
+  strategy: Strategy = 'avalanche',
 ): PayoffPlan | null {
   const totalMinimums = debts.reduce((sum, d) => sum + d.minimumPayment, 0)
   if (monthlyPayment < totalMinimums) {
@@ -58,9 +61,15 @@ export function simulatePayoff(
       }
     }
 
-    // Extra to the highest APR (avalanche).
-    const byApr = [...balances].sort((a, b) => b.aprPercent - a.aprPercent)
-    for (const debt of byApr) {
+    // Extra to the highest APR (avalanche) or smallest balance (snowball).
+    const ordered = [...balances]
+      .filter((d) => d.balance > 0)
+      .sort((a, b) =>
+        strategy === 'avalanche'
+          ? b.aprPercent - a.aprPercent
+          : a.balance - b.balance,
+      )
+    for (const debt of ordered) {
       if (debt.balance > 0 && remaining > 0) {
         const pay = Math.min(debt.balance, remaining)
         debt.balance -= pay
