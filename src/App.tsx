@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import { simulatePayoff, type Debt } from './payoff'
 
@@ -12,9 +12,46 @@ const startingDebts: Debt[] = [
 const money = (value: number) =>
   value.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 
+const STORAGE_KEY = 'debt-payoff-tracker-v1'
+
+interface SavedState {
+  debts: Debt[]
+  monthlyPayment: number
+}
+
+// Numbers live only in this browser's local storage — never sent anywhere,
+// never in the public repo. First visit starts from the sample debts.
+function loadSaved(): SavedState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as SavedState
+      if (Array.isArray(parsed.debts)) {
+        return parsed
+      }
+    }
+  } catch {
+    // Corrupt saved data falls back to samples.
+  }
+  return { debts: startingDebts, monthlyPayment: 400 }
+}
+
 function App() {
-  const [debts, setDebts] = useState<Debt[]>(startingDebts)
-  const [monthlyPayment, setMonthlyPayment] = useState(400)
+  const [saved] = useState<SavedState>(loadSaved)
+  const [debts, setDebts] = useState<Debt[]>(saved.debts)
+  const [monthlyPayment, setMonthlyPayment] = useState(saved.monthlyPayment)
+
+  useEffect(() => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ debts, monthlyPayment } satisfies SavedState),
+    )
+  }, [debts, monthlyPayment])
+
+  const resetToSamples = () => {
+    setDebts(startingDebts)
+    setMonthlyPayment(400)
+  }
   const [newDebt, setNewDebt] = useState<Debt>({
     name: '',
     balance: 0,
@@ -51,10 +88,16 @@ function App() {
   return (
     <main>
       <h1>Debt Payoff Tracker</h1>
-      <p>Sample data only — a small tool for planning a debt-free date.</p>
+      <p>
+        Starts with sample data. Anything you type is saved only in this
+        browser — never sent anywhere.
+      </p>
+      <button type="button" onClick={resetToSamples}>
+        Reset to sample debts
+      </button>
 
       <section>
-        <h2>Your sample debts</h2>
+        <h2>Your debts</h2>
         <ul>
           {debts.map((debt, index) => (
             <li key={index}>
@@ -110,7 +153,7 @@ function App() {
           minimums: <strong>{money(totalMinimums)}/month</strong>
         </p>
 
-        <h3>Add a sample debt</h3>
+        <h3>Add a debt</h3>
         <label>
           Name
           <input
