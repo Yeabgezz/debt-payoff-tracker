@@ -116,6 +116,26 @@ function App() {
         Starts with sample data. Anything you type is saved only in this
         browser — never sent anywhere.
       </p>
+      {plan ? (
+        <p style={{ fontSize: '1.3rem' }}>
+          <strong>
+            {Math.max(
+              0,
+              Math.ceil(
+                (plan.debtFreeDate.getTime() - today.getTime()) / 86400000,
+              ),
+            )}{' '}
+            days
+          </strong>{' '}
+          until debt-free —{' '}
+          {plan.debtFreeDate.toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+          })}
+          . One month at a time.
+        </p>
+      ) : null}
       <button type="button" onClick={resetToSamples}>
         Reset to sample debts
       </button>
