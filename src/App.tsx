@@ -77,6 +77,10 @@ function App() {
       ? simulatePayoff(debts, monthlyPayment, today, 'snowball')
       : null
   const plan = avalanche
+  const interestPerDay = debts.reduce(
+    (sum, d) => sum + (d.balance * d.aprPercent) / 100 / 365,
+    0,
+  )
   const minimumsOnly =
     debts.length > 0 ? simulatePayoff(debts, totalMinimums, today) : null
   const planPlus50 =
@@ -300,6 +304,14 @@ function App() {
               months.
             </p>
           </div>
+        ) : null}
+        {interestPerDay > 0 ? (
+          <p>
+            Right now this debt costs about{' '}
+            <strong>{money(interestPerDay)} a day</strong> in interest —{' '}
+            {money(interestPerDay * 30)} a month before you pay a cent of
+            balance. Every payment shrinks that number.
+          </p>
         ) : null}
         {plan && minimumsOnly && minimumsOnly.months > plan.months ? (
           <p>
