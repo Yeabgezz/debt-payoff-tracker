@@ -1,20 +1,20 @@
+:root { color-scheme: light; }
+body { margin: 0; background: #fdf8f5; color: #2b2118; }
 main {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-  font-family: system-ui, sans-serif;
-  text-align: left;
+  max-width: 680px; margin: 0 auto; padding: 2rem 1rem 3rem;
+  font-family: Georgia, 'Times New Roman', serif; text-align: left;
+  font-size: 17px; line-height: 1.5;
 }
-
-ul {
-  list-style: none;
-  padding: 0;
+h1 { font-size: 2rem; margin-bottom: 0.25rem; }
+h2 { margin-top: 2rem; border-bottom: 2px solid #e8d5c4; padding-bottom: 0.3rem; }
+section { background: #fff; border: 1px solid #ecdccb; border-radius: 14px; padding: 1rem 1.25rem; margin-top: 1.25rem; }
+ul { list-style: none; padding: 0; }
+li { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.75rem 0; border-bottom: 1px solid #f0e2d4; }
+label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.95rem; margin: 0.4rem 0; }
+input { font-size: 1.05rem; padding: 0.55rem 0.7rem; border: 1px solid #d8c3ab; border-radius: 10px; background: #fffdf9; }
+button {
+  font-size: 1rem; padding: 0.6rem 1.1rem; border: 0; border-radius: 999px;
+  background: #7a4a2b; color: #fff; cursor: pointer; margin: 0.4rem 0.4rem 0.4rem 0;
 }
-
-li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid #ddd;
-}
+button:hover { background: #8f5836; }
+svg { color: #7a4a2b; }

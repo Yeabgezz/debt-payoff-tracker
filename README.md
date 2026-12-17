@@ -16,6 +16,7 @@ never sent anywhere, never committed here.
 - Milestones: the month each debt clears
 - Emergency-fund goal: when you would reach it, before or after debt-free
 - Reset back to the sample debts any time
+- Copy a plain-text plan summary
 
 ## Run it
 
@@ -29,3 +30,9 @@ npm run dev
 ```bash
 npm test -- --run
 ```
+
+## Status
+
+Finished v1: payoff plan, strategy comparison, chart, milestones,
+emergency-fund goal, and what-if — all with sample data in the repo and
+real numbers only ever in your own browser.
