@@ -76,6 +76,8 @@ function App() {
       ? simulatePayoff(debts, monthlyPayment, new Date(), 'snowball')
       : null
   const plan = avalanche
+  const planPlus50 =
+    debts.length > 0 ? simulatePayoff(debts, monthlyPayment + 50) : null
   const emergencyMonths = monthsToGoal(emergencyGoal, emergencyMonthly)
   const emergencyDate =
     emergencyMonths !== null
@@ -275,6 +277,14 @@ function App() {
               months.
             </p>
           </div>
+        ) : null}
+        {plan && planPlus50 && planPlus50.months < plan.months ? (
+          <p>
+            Paying $50 more a month ({money(monthlyPayment + 50)}) would clear
+            it {plan.months - planPlus50.months} month
+            {plan.months - planPlus50.months === 1 ? '' : 's'} sooner and save{' '}
+            {money(plan.totalInterest - planPlus50.totalInterest)} in interest.
+          </p>
         ) : null}
         {avalanche && avalanche.milestones.length > 0 ? (
           <div>
