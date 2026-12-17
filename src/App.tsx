@@ -77,6 +77,8 @@ function App() {
       ? simulatePayoff(debts, monthlyPayment, today, 'snowball')
       : null
   const plan = avalanche
+  const minimumsOnly =
+    debts.length > 0 ? simulatePayoff(debts, totalMinimums, today) : null
   const planPlus50 =
     debts.length > 0 ? simulatePayoff(debts, monthlyPayment + 50) : null
   const emergencyMonths = monthsToGoal(emergencyGoal, emergencyMonthly)
@@ -278,6 +280,15 @@ function App() {
               months.
             </p>
           </div>
+        ) : null}
+        {plan && minimumsOnly && minimumsOnly.months > plan.months ? (
+          <p>
+            <strong>Your plan vs minimums only:</strong> minimums alone would
+            take {minimumsOnly.months} months and cost{' '}
+            {money(minimumsOnly.totalInterest)} in interest. Your plan saves{' '}
+            {money(minimumsOnly.totalInterest - plan.totalInterest)} and{' '}
+            {minimumsOnly.months - plan.months} months of payments.
+          </p>
         ) : null}
         {plan ? (
           <button
