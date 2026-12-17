@@ -40,6 +40,7 @@ function loadSaved(): SavedState {
 
 function App() {
   const [saved] = useState<SavedState>(loadSaved)
+  const [today] = useState(() => new Date())
   const [debts, setDebts] = useState<Debt[]>(saved.debts)
   const [monthlyPayment, setMonthlyPayment] = useState(saved.monthlyPayment)
   const [emergencyGoal, setEmergencyGoal] = useState(saved.emergencyGoal ?? 3000)
@@ -73,7 +74,7 @@ function App() {
     debts.length > 0 ? simulatePayoff(debts, monthlyPayment) : null
   const snowball =
     debts.length > 0
-      ? simulatePayoff(debts, monthlyPayment, new Date(), 'snowball')
+      ? simulatePayoff(debts, monthlyPayment, today, 'snowball')
       : null
   const plan = avalanche
   const planPlus50 =
@@ -81,7 +82,7 @@ function App() {
   const emergencyMonths = monthsToGoal(emergencyGoal, emergencyMonthly)
   const emergencyDate =
     emergencyMonths !== null
-      ? new Date(new Date().setMonth(new Date().getMonth() + emergencyMonths))
+      ? new Date(today.getFullYear(), today.getMonth() + emergencyMonths, 1)
       : null
 
   const updateDebt = (index: number, field: keyof Debt, value: string) => {
