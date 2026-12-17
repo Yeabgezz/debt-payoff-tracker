@@ -17,6 +17,9 @@ never sent anywhere, never committed here.
 - Emergency-fund goal: when you would reach it, before or after debt-free
 - Reset back to the sample debts any time
 - Copy a plain-text plan summary
+- Freedom-date countdown: days until debt-free, up top
+- Your plan vs minimums only: interest and months saved
+- What the debt costs per day in interest, in plain words
 
 ## Run it
 
