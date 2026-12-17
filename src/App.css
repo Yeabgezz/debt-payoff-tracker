@@ -18,3 +18,10 @@ button {
 }
 button:hover { background: #8f5836; }
 svg { color: #7a4a2b; }
+
+@media print {
+  body { background: #fff; }
+  button { display: none; }
+  section { border: 0; }
+  input { border: 0; padding: 0; }
+}
