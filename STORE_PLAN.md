@@ -9,10 +9,12 @@ Yes — with a wrapper. This is a web app today; stores need a native shell.
 - One account covers both apps — no extra fee for a second app
 
 ## Build steps
-1. Wrap the web app with Capacitor (keeps this exact code and design,
-   data still only on the phone — no server, no account)
-2. App icon + screenshots (sample data only in screenshots)
-3. Privacy policy page: "no data collected, everything stays on device"
+1. [x] Wrap the web app with Capacitor — done 2026-12-16
+   (android/ + ios/ shells, appId com.yeabgezz.debtpayofftracker)
+2. [~] App icon source in resources/icon.svg (export PNGs at build);
+   screenshots still to take, sample data only
+3. [~] Privacy policy written (public/privacy.html); still needs hosting
+   at a public URL for the store forms
 4. TestFlight (Apple) + closed test (Google, 12 testers / 14 days)
 5. Submit for review
 

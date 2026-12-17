@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="180" fill="#fdf8f0"/>
+  <path d="M140 300 L460 560 L640 440 L884 740" fill="none" stroke="#8a5a2b" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="884" cy="740" r="58" fill="#c98a3d"/>
+  <text x="512" y="220" font-family="Georgia, serif" font-size="120" fill="#3d2c1e" text-anchor="middle">debt-free</text>
+</svg>
