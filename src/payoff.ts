@@ -91,3 +91,10 @@ export function simulatePayoff(
 
   return { months, debtFreeDate, totalInterest, totalPaid, timeline }
 }
+
+/** Months to reach a savings goal at a fixed monthly amount. */
+export function monthsToGoal(goal: number, monthlySaving: number): number | null {
+  if (goal <= 0) return 0
+  if (monthlySaving <= 0) return null
+  return Math.ceil(goal / monthlySaving)
+}

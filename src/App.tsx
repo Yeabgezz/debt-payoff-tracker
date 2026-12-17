@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
-import { simulatePayoff, type Debt } from './payoff'
+import { monthsToGoal, simulatePayoff, type Debt } from './payoff'
 
 // Made-up sample debts only. Real balances never go in this public repo.
 const startingDebts: Debt[] = [
@@ -17,6 +17,8 @@ const STORAGE_KEY = 'debt-payoff-tracker-v1'
 interface SavedState {
   debts: Debt[]
   monthlyPayment: number
+  emergencyGoal?: number
+  emergencyMonthly?: number
 }
 
 // Numbers live only in this browser's local storage — never sent anywhere,
@@ -33,24 +35,30 @@ function loadSaved(): SavedState {
   } catch {
     // Corrupt saved data falls back to samples.
   }
-  return { debts: startingDebts, monthlyPayment: 400 }
+  return { debts: startingDebts, monthlyPayment: 400, emergencyGoal: 3000, emergencyMonthly: 100 }
 }
 
 function App() {
   const [saved] = useState<SavedState>(loadSaved)
   const [debts, setDebts] = useState<Debt[]>(saved.debts)
   const [monthlyPayment, setMonthlyPayment] = useState(saved.monthlyPayment)
+  const [emergencyGoal, setEmergencyGoal] = useState(saved.emergencyGoal ?? 3000)
+  const [emergencyMonthly, setEmergencyMonthly] = useState(
+    saved.emergencyMonthly ?? 100,
+  )
 
   useEffect(() => {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ debts, monthlyPayment } satisfies SavedState),
+      JSON.stringify({ debts, monthlyPayment, emergencyGoal, emergencyMonthly } satisfies SavedState),
     )
-  }, [debts, monthlyPayment])
+  }, [debts, monthlyPayment, emergencyGoal, emergencyMonthly])
 
   const resetToSamples = () => {
     setDebts(startingDebts)
     setMonthlyPayment(400)
+    setEmergencyGoal(3000)
+    setEmergencyMonthly(100)
   }
   const [newDebt, setNewDebt] = useState<Debt>({
     name: '',
@@ -68,6 +76,11 @@ function App() {
       ? simulatePayoff(debts, monthlyPayment, new Date(), 'snowball')
       : null
   const plan = avalanche
+  const emergencyMonths = monthsToGoal(emergencyGoal, emergencyMonthly)
+  const emergencyDate =
+    emergencyMonths !== null
+      ? new Date(new Date().setMonth(new Date().getMonth() + emergencyMonths))
+      : null
 
   const updateDebt = (index: number, field: keyof Debt, value: string) => {
     setDebts((current) =>
@@ -287,6 +300,48 @@ function App() {
             That payment does not cover the minimums ({money(totalMinimums)}
             /month). Try a higher amount.
           </p>
+        )}
+      </section>
+
+      <section>
+        <h2>Emergency fund (sample numbers)</h2>
+        <label>
+          Goal ($)
+          <input
+            type="number"
+            min={0}
+            value={emergencyGoal}
+            onChange={(event) => setEmergencyGoal(Number(event.target.value))}
+          />
+        </label>
+        <label>
+          Saving each month ($)
+          <input
+            type="number"
+            min={0}
+            value={emergencyMonthly}
+            onChange={(event) =>
+              setEmergencyMonthly(Number(event.target.value))
+            }
+          />
+        </label>
+        {emergencyMonths !== null && emergencyDate ? (
+          <p>
+            You would reach {money(emergencyGoal)} in{' '}
+            <strong>{emergencyMonths} months</strong> (
+            {emergencyDate.toLocaleDateString('en-US', {
+              month: 'long',
+              year: 'numeric',
+            })}
+            )
+            {plan
+              ? emergencyMonths <= plan.months
+                ? ' — before you are debt-free.'
+                : ' — after you are debt-free.'
+              : '.'}
+          </p>
+        ) : (
+          <p>Add a monthly saving amount to see when you would reach it.</p>
         )}
       </section>
     </main>

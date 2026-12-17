@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { simulatePayoff, type Debt } from './payoff'
+import { monthsToGoal, simulatePayoff, type Debt } from './payoff'
 
 const sample: Debt[] = [
   { name: 'Sample card', balance: 2400, aprPercent: 22.99, minimumPayment: 65 },
@@ -49,5 +49,16 @@ describe('simulatePayoff', () => {
     expect(plan.timeline[plan.timeline.length - 1]).toBe(0)
     expect(plan.timeline.length).toBe(7)
     expect(plan.totalInterest).toBe(0)
+  })
+})
+
+describe('monthsToGoal', () => {
+  it('rounds up partial months', () => {
+    expect(monthsToGoal(3000, 100)).toBe(30)
+    expect(monthsToGoal(3050, 100)).toBe(31)
+  })
+  it('needs a monthly amount', () => {
+    expect(monthsToGoal(3000, 0)).toBeNull()
+    expect(monthsToGoal(0, 100)).toBe(0)
   })
 })
