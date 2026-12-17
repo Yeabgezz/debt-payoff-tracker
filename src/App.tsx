@@ -278,6 +278,18 @@ function App() {
             </p>
           </div>
         ) : null}
+        {plan ? (
+          <button
+            type="button"
+            onClick={() =>
+              navigator.clipboard?.writeText(
+                `Debt-free in ${plan.months} months (${plan.debtFreeDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}), ${money(plan.totalInterest)} interest. Milestones: ${plan.milestones.map((m) => `${m.name} month ${m.month}`).join(', ')}.`,
+              )
+            }
+          >
+            Copy plan summary
+          </button>
+        ) : null}
         {plan && planPlus50 && planPlus50.months < plan.months ? (
           <p>
             Paying $50 more a month ({money(monthlyPayment + 50)}) would clear
