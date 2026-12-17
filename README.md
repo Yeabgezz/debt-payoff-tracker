@@ -1,29 +1,31 @@
 # Debt Payoff Tracker
 
-A small personal-finance app for seeing debts clearly and watching them go down — built one layer at a time.
+A small personal project in React + TypeScript: see when debts would be
+paid off, compare strategies, and track an emergency-fund goal alongside.
 
-> Privacy rule: this repo only ever contains made-up sample data. Real balances, account names, and payment details never go in this repo.
+**Sample data only in this repo.** The app starts with made-up debts.
+Anything you type is saved only in your own browser's local storage —
+never sent anywhere, never committed here.
 
-## Current status
+## What it does
 
-Planning / v1 not built yet. The first version will be deliberately small:
+- Add, edit, and remove debts (name, balance, APR, minimum payment)
+- Monthly payment → debt-free date, months, and total interest
+- Avalanche (highest APR first) vs snowball (smallest balance first)
+- Balance-over-time chart
+- Milestones: the month each debt clears
+- Emergency-fund goal: when you would reach it, before or after debt-free
+- Reset back to the sample debts any time
 
-- A list of debts using sample data (name, balance, APR, minimum payment)
-- A monthly payment amount you can change
-- A payoff-date estimate based on that payment
-- A simple progress view
+## Run it
 
-## Roadmap
+```bash
+npm install
+npm run dev
+```
 
-- [ ] v1: Sample debts, monthly payment input, payoff-date calculator
-- [ ] Compare payoff strategies (smallest balance first vs highest APR first)
-- [ ] Progress chart over time
-- [ ] Add / edit / remove debts in the UI
-- [ ] Save your own numbers locally in your browser (never committed to this repo)
-- [ ] Emergency-fund goal tracker alongside the debts
-- [ ] Tests for the payoff maths
-- [ ] Deploy a live demo with sample data
+## Test it
 
-## Tech (planned)
-
-React, TypeScript
+```bash
+npm test -- --run
+```
