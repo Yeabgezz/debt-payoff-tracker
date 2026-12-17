@@ -12,6 +12,8 @@ export interface PayoffPlan {
   totalPaid: number
   /** Total balance at the start and after each month, ending at 0. */
   timeline: number[]
+  /** Month each debt reaches zero, in the order they clear. */
+  milestones: { name: string; month: number }[]
 }
 
 /**
@@ -37,6 +39,8 @@ export function simulatePayoff(
   let totalInterest = 0
   let totalPaid = 0
   const timeline = [balances.reduce((sum, d) => sum + d.balance, 0)]
+  const milestones: { name: string; month: number }[] = []
+  const cleared = new Set<string>()
 
   while (balances.some((d) => d.balance > 0.005)) {
     if (months >= 600) {
@@ -81,6 +85,12 @@ export function simulatePayoff(
       }
     }
 
+    for (const debt of balances) {
+      if (debt.balance <= 0.005 && !cleared.has(debt.name)) {
+        cleared.add(debt.name)
+        milestones.push({ name: debt.name, month: months })
+      }
+    }
     timeline.push(
       Math.max(0, balances.reduce((sum, d) => sum + d.balance, 0)),
     )
@@ -89,7 +99,7 @@ export function simulatePayoff(
   const debtFreeDate = new Date(startDate)
   debtFreeDate.setMonth(debtFreeDate.getMonth() + months)
 
-  return { months, debtFreeDate, totalInterest, totalPaid, timeline }
+  return { months, debtFreeDate, totalInterest, totalPaid, timeline, milestones }
 }
 
 /** Months to reach a savings goal at a fixed monthly amount. */

@@ -276,6 +276,18 @@ function App() {
             </p>
           </div>
         ) : null}
+        {avalanche && avalanche.milestones.length > 0 ? (
+          <div>
+            <h3>Milestones</h3>
+            <ul>
+              {avalanche.milestones.map((m) => (
+                <li key={m.name}>
+                  {m.name} cleared in month {m.month}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {avalanche && snowball ? (
           <div>
             <h3>Avalanche vs snowball</h3>

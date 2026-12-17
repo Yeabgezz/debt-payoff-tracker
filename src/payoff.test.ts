@@ -62,3 +62,14 @@ describe('monthsToGoal', () => {
     expect(monthsToGoal(0, 100)).toBe(0)
   })
 })
+
+describe('milestones', () => {
+  it('records when each debt clears, in order', () => {
+    const plan = simulatePayoff(sample, 400)
+    expect(plan).not.toBeNull()
+    expect(plan!.milestones).toHaveLength(sample.length)
+    expect(plan!.milestones[plan!.milestones.length - 1].month).toBe(plan!.months)
+    const months = plan!.milestones.map((m) => m.month)
+    expect([...months].sort((a, b) => a - b)).toEqual(months)
+  })
+})
